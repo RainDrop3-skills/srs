@@ -1,6 +1,6 @@
 # srs
 
-프로젝트의 **소프트웨어 요구사항 명세서(SRS)** 를 한국어 md로 만드는 Claude Code 스킬입니다.
+프로젝트의 **소프트웨어 요구사항 명세서(SRS)** 를 한국어 md로 만드는 에이전트 스킬입니다. 같은 폴더를 Claude Code, Codex, Antigravity(`agy`)에서 그대로 씁니다.
 
 - 기획서, 회의 메모, 대화, 기존 코드에서 이해관계자 니즈를 뽑아 인터페이스·기능·품질·제약 요구사항으로 옮깁니다.
 - 기능은 유스케이스로 씁니다. 시나리오 목록(Basic / Optional / Exceptional), 선행·후행조건, Flow of Events까지 들어갑니다.
@@ -12,23 +12,50 @@
 
 ## 설치
 
-Claude Code 개인 스킬 폴더에 넣습니다.
+### 한 번에 설치 (권장)
+
+[`skills` CLI](https://github.com/vercel-labs/skills)로 세 에이전트에 한꺼번에 설치합니다. Node.js가 필요합니다.
 
 ```bash
-# macOS / Linux / Git Bash
-git clone https://github.com/RainDrop3-skills/srs.git ~/.claude/skills/srs
+npx skills add RainDrop3-skills/srs -g -a claude-code codex antigravity antigravity-cli -y
+```
+
+### 직접 clone
+
+각 에이전트가 스킬을 읽는 폴더는 다음과 같습니다.
+
+| 에이전트 | 스킬 폴더 |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Codex | `~/.agents/skills/` |
+| Antigravity CLI (`agy`) | `~/.agents/skills/` |
+| Antigravity IDE | `~/.gemini/config/skills/` |
+
+한 곳에 clone하고 나머지 폴더에는 링크를 겁니다. 쓰는 에이전트가 하나뿐이면 그 폴더에 clone만 하면 됩니다.
+
+```bash
+# macOS / Linux
+git clone https://github.com/RainDrop3-skills/srs.git ~/.agents/skills/srs
+mkdir -p ~/.claude/skills ~/.gemini/config/skills
+ln -s ~/.agents/skills/srs ~/.claude/skills/srs
+ln -s ~/.agents/skills/srs ~/.gemini/config/skills/srs
 ```
 
 ```powershell
-# Windows PowerShell
-git clone https://github.com/RainDrop3-skills/srs.git "$env:USERPROFILE\.claude\skills\srs"
+# Windows PowerShell (Junction은 관리자 권한이 필요 없습니다)
+git clone https://github.com/RainDrop3-skills/srs.git "$env:USERPROFILE\.agents\skills\srs"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\srs" -Target "$env:USERPROFILE\.agents\skills\srs"
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.gemini\config\skills\srs" -Target "$env:USERPROFILE\.agents\skills\srs"
 ```
+
+### 필요한 것
 
 검사 스크립트에는 Python 3이 필요합니다. 외부 패키지는 쓰지 않습니다.
 
 ## 사용
 
-프로젝트 폴더에서 Claude Code에 이렇게 말하면 됩니다.
+프로젝트 폴더에서 에이전트에게 이렇게 말하면 됩니다.
 
 - "이 기획서로 SRS 만들어줘"
 - "지금 코드 보고 요구사항 명세서 뽑아줘"
@@ -45,7 +72,7 @@ python scripts/check_srs.py docs/SRS.md
 
 | 경로 | 내용 |
 |---|---|
-| `SKILL.md` | 작성·검토·개정 절차 (Claude가 읽는 지침) |
+| `SKILL.md` | 작성·검토·개정 절차 (에이전트가 읽는 지침) |
 | `references/writing-rules.md` | 문장 구조, 명세 요건 8가지, 피할 표현, 유형 구분 |
 | `references/use-case.md` | Actor, 유스케이스 병합·분리, 시나리오, Flow of Events 규칙 |
 | `references/quality.md` | 품질 특성, 우선순위, QA 시나리오 |
